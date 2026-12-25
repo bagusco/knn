@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>K-Nearest Neighbors (KNN) Interactive — Bagusco</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f4f6f8; color: #1f2937; padding: 1.5rem 1rem 3rem; }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 1.25rem; }
+    header h1 { font-size: 1.8rem; color: #111827; margin-bottom: 0.35rem; }
+    header p { color: #6b7280; font-size: 0.95rem; }
+
+    /* Tabs */
+    .tabs {
+      display: flex; justify-content: center; gap: 0.5rem; margin-bottom: 1.25rem;
+    }
+    .tab-btn {
+      padding: 0.6rem 1.25rem; border-radius: 10px; border: 1px solid #d1d5db;
+      background: #fff; color: #4b5563; font-size: 0.92rem; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .tab-btn:hover { background: #f9fafb; }
+    .tab-btn.active {
+      background: #2563eb; color: #fff; border-color: #2563eb;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Layout & Cards */
+    .layout { display: grid; grid-template-columns: 1fr 330px; gap: 1.25rem; align-items: start; }
+    @media (max-width: 880px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
+      padding: 1.25rem; box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+    }
+    .card h2 { font-size: 1.05rem; color: #111827; margin-bottom: 0.35rem; }
+    .sub { font-size: 0.82rem; color: #6b7280; margin-bottom: 0.85rem; line-height: 1.4; }
+
+    .canvas-wrap {
+      position: relative; width: 100%; aspect-ratio: 16 / 11;
+      border: 1px solid #d1d5db; border-radius: 10px; overflow: hidden; background: #fff;
+    }
+    canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+
+    /* Controls */
+    .control-section { margin-bottom: 1.15rem; padding-bottom: 1rem; border-bottom: 1px solid #f3f4f6; }
+    .control-section:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; }
+    label { font-size: 0.86rem; font-weight: 600; color: #374151; }
+    .k-badge {
+      background: #eff6ff; color: #1d4ed8; font-weight: 700; font-size: 0.85rem;
+      padding: 0.15rem 0.6rem; border-radius: 999px;
+    }
+
+    .mode-group { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.4rem; }
+    .mode-btn {
+      padding: 0.5rem 0.35rem; border-radius: 8px; border: 1.5px solid #e5e7eb;
+      background: #fff; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 0.3rem;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .dot.red { background: #ef4444; }
+    .dot.blue { background: #3b82f6; }
+    .dot.test { background: #10b981; border: 2px solid #065f46; }
+    .mode-btn.active-red { border-color: #ef4444; background: #fef2f2; color: #b91c1c; }
+    .mode-btn.active-blue { border-color: #3b82f6; background: #eff6ff; color: #1d4ed8; }
+    .mode-btn.active-test { border-color: #10b981; background: #ecfdf5; color: #047857; }
+
+    input[type="range"] { width: 100%; accent-color: #2563eb; cursor: pointer; }
+    select {
+      width: 100%; padding: 0.5rem 0.65rem; border-radius: 8px;
+      border: 1px solid #d1d5db; font-size: 0.88rem; background: #fff;
+    }
+    .checkbox-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.86rem; color: #374151; cursor: pointer; }
+
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    button.action-btn {
+      padding: 0.55rem 0.75rem; border-radius: 8px; border: 1px solid #d1d5db;
+      background: #fff; font-size: 0.84rem; font-weight: 500; cursor: pointer; color: #1f2937;
+    }
+    button.action-btn:hover { background: #f3f4f6; }
+
+    /* Prediction Box */
+    .result-box {
+      background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px;
+      padding: 0.85rem; text-align: center;
+    }
+    .result-label { font-size: 0.78rem; color: #6b7280; margin-bottom: 0.25rem; }
+    .result-value { font-size: 1.15rem; font-weight: 700; margin-bottom: 0.35rem; }
+    .result-detail { font-size: 0.8rem; color: #4b5563; line-height: 1.4; }
+    .vote-bar {
+      display: flex; height: 10px; border-radius: 999px; overflow: hidden;
+      background: #e5e7eb; margin: 0.6rem 0 0.35rem;
+    }
+    .vote-red { background: #ef4444; transition: width 0.2s; }
+    .vote-blue { background: #3b82f6; transition: width 0.2s; }
+
+    /* Theory Tab */
+    .theory-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    @media (max-width: 760px) { .theory-grid { grid-template-columns: 1fr; } }
+    .theory-card {
+      background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 1.35rem;
+    }
+    .theory-card h3 { font-size: 1.05rem; color: #111827; margin-bottom: 0.6rem; }
+    .theory-card p, .theory-card li { font-size: 0.9rem; color: #4b5563; line-height: 1.6; }
+    .theory-card ol, .theory-card ul { padding-left: 1.25rem; margin-top: 0.4rem; }
+    .theory-card li { margin-bottom: 0.35rem; }
+    .formula-box {
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+      padding: 0.7rem 0.9rem; margin: 0.6rem 0; font-family: ui-monospace, monospace;
+      font-size: 0.86rem; color: #0f172a;
+    }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+    .pill {
+      font-size: 0.78rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 999px;
+      background: #eff6ff; color: #1d4ed8;
+    }
+    .pill.warn { background: #fef3c7; color: #92400e; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>K-Nearest Neighbors (KNN) Interactive</h1>
+      <p>Tambah titik data, geser nilai K, dan amati perubahan radius tetangga terdekat serta decision boundary secara real-time</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="sim">Visualisasi Interaktif</button>
+      <button class="tab-btn" data-tab="theory">Konsep &amp; Teori KNN</button>
+    </div>
+
+    <!-- TAB 1: SIMULASI -->
+    <div id="tab-sim" class="tab-content active">
+      <div class="layout">
+        <div class="card">
+          <div class="canvas-wrap">
+            <canvas id="knnCanvas" width="640" height="440"></canvas>
+          </div>
+          <p class="sub" style="margin: 0.7rem 0 0;">
+            💡 Klik area grafik untuk menambahkan titik sesuai mode yang dipilih di kanan. 
+            Lingkaran hijau putus-putus menunjukkan radius ke tetangga ke-<strong>K</strong> terdekat.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="control-section">
+            <div class="label-row"><label>Mode Klik di Grafik:</label></div>
+            <div class="mode-group">
+              <button class="mode-btn active-red" id="modeRed"><span class="dot red"></span>Merah</button>
+              <button class="mode-btn" id="modeBlue"><span class="dot blue"></span>Biru</button>
+              <button class="mode-btn" id="modeTest"><span class="dot test"></span>Titik Uji</button>
+            </div>
+          </div>
+
+          <div class="control-section">
+            <div class="label-row">
+              <label for="kSlider">Nilai K (Jumlah Tetangga):</label>
+              <span class="k-badge" id="kValue">K = 3</span>
+            </div>
+            <input type="range" id="kSlider" min="1" max="15" step="2" value="3" />
+            <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:#6b7280; margin-top:0.2rem;">
+              <span>1 (Kompleks)</span>
+              <span>15 (Halus)</span>
+            </div>
+          </div>
+
+          <div class="control-section">
+            <div class="label-row"><label for="metricSelect">Metrik Jarak:</label></div>
+            <select id="metricSelect">
+              <option value="euclidean">Euclidean Distance (Garis Lurus)</option>
+              <option value="manhattan">Manhattan Distance (Grid / Kotak)</option>
+            </select>
+          </div>
+
+          <div class="control-section">
+            <label class="checkbox-row">
+              <input type="checkbox" id="showBoundary" checked />
+              Tampilkan Decision Boundary
+            </label>
+          </div>
+
+          <div class="control-section">
+            <div class="result-box" id="resultBox">
+              <div class="result-label">Prediksi Kelas Titik Uji</div>
+              <div class="result-value" id="predLabel" style="color:#6b7280;">-</div>
+              <div class="vote-bar">
+                <div class="vote-red" id="barRed" style="width:50%;"></div>
+                <div class="vote-blue" id="barBlue" style="width:50%;"></div>
+              </div>
+              <div class="result-detail" id="predDetail">Klik "Titik Uji" lalu klik grafik untuk menguji prediksi.</div>
+            </div>
+          </div>
+
+          <div class="control-section">
+            <div class="btn-row">
+              <button class="action-btn" id="presetBtn">Ganti Dataset</button>
+              <button class="action-btn" id="clearBtn">Kosongkan Data</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: TEORI -->
+    <div id="tab-theory" class="tab-content">
+      <div class="theory-grid">
+        <div class="theory-card">
+          <h3>Apa itu K-Nearest Neighbors (KNN)?</h3>
+          <p>
+            <strong>KNN</strong> adalah algoritma <em>supervised learning</em> yang sangat intuitif untuk klasifikasi maupun regresi. 
+            Prinsip utamanya sederhana: <em>"suatu data cenderung memiliki kelas yang sama dengan mayoritas tetangga terdekatnya."</em>
+          </p>
+          <p style="margin-top:0.6rem;">
+            KNN disebut juga <strong>lazy learner</strong> karena tidak membangun model matematis saat proses <em>training</em>; 
+            seluruh komputasi jarak dilakukan ketika ada data uji baru yang ingin diprediksi.
+          </p>
+        </div>
+
+        <div class="theory-card">
+          <h3>Tahapan Kerja Algoritma KNN</h3>
+          <ol>
+            <li>Tentukan nilai parameter <strong>K</strong> (jumlah tetangga terdekat, disarankan bilangan ganjil untuk 2 kelas agar tidak seri).</li>
+            <li>Hitung jarak antara <strong>titik uji</strong> dengan seluruh titik data latih yang ada.</li>
+            <li>Urutkan hasil perhitungan jarak dari yang terkecil ke yang terbesar.</li>
+            <li>Ambil <strong>K</strong> data dengan jarak terdekat.</li>
+            <li>Lakukan <em>majority voting</em>: kelas yang paling banyak muncul di antara K tetangga menjadi hasil prediksi.</li>
+          </ol>
+        </div>
+
+        <div class="theory-card">
+          <h3>Rumus Perhitungan Jarak</h3>
+          <p>Dua metrik jarak yang paling sering digunakan:</p>
+          <div class="formula-box">
+            <strong>Euclidean Distance:</strong><br/>
+            d(p, q) = √((x₂ − x₁)² + (y₂ − y₁)²)
+          </div>
+          <div class="formula-box">
+            <strong>Manhattan Distance:</strong><br/>
+            d(p, q) = |x₂ − x₁| + |y₂ − y₁|
+          </div>
+          <p>Pada <em>decision boundary</em>, Manhattan membentuk pola garis diagonal/kotak yang lebih tegas dibanding Euclidean.</p>
+        </div>
+
+        <div class="theory-card">
+          <h3>Pengaruh Nilai K (Bias–Variance Tradeoff)</h3>
+          <ul>
+            <li><strong>K terlalu kecil (misal K = 1):</strong> Model sangat sensitif terhadap <em>noise</em> atau <em>outlier</em>. <em>Decision boundary</em> berlekuk-lekuk tajam (<strong>overfitting</strong> / variansi tinggi).</li>
+            <li><strong>K terlalu besar:</strong> Batas keputusan menjadi terlalu halus dan mengabaikan pola lokal. Kelas yang populasinya lebih banyak bisa mendominasi (<strong>underfitting</strong> / bias tinggi).</li>
+          </ul>
+          <div class="tag-row">
+            <span class="pill">Non-parametrik</span>
+            <span class="pill">Mudah dipahami</span>
+            <span class="pill warn">Wajib Feature Scaling</span>
+            <span class="pill warn">Lambat pada data besar</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Tabs ---
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    // --- State ---
+    const canvas = document.getElementById("knnCanvas");
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+
+    const PRESETS = [
+      {
+        name: "Dua Kelompok Jelas",
+        points: [
+          { x: 0.22, y: 0.28, c: 0 }, { x: 0.28, y: 0.36, c: 0 }, { x: 0.18, y: 0.42, c: 0 },
+          { x: 0.34, y: 0.24, c: 0 }, { x: 0.38, y: 0.44, c: 0 }, { x: 0.26, y: 0.56, c: 0 },
+          { x: 0.72, y: 0.62, c: 1 }, { x: 0.78, y: 0.54, c: 1 }, { x: 0.66, y: 0.74, c: 1 },
+          { x: 0.82, y: 0.72, c: 1 }, { x: 0.62, y: 0.52, c: 1 }, { x: 0.75, y: 0.38, c: 1 },
+          { x: 0.48, y: 0.62, c: 0 }, { x: 0.54, y: 0.35, c: 1 }
+        ],
+        test: { x: 0.49, y: 0.49 }
+      },
+      {
+        name: "
