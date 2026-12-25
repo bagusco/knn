@@ -37,17 +37,16 @@
       background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;
       padding: 1.25rem; box-shadow: 0 2px 6px rgba(0,0,0,0.02);
     }
-    .card h2 { font-size: 1.05rem; color: #111827; margin-bottom: 0.35rem; }
-    .sub { font-size: 0.82rem; color: #6b7280; margin-bottom: 0.85rem; line-height: 1.4; }
+    .sub { font-size: 0.82rem; color: #6b7280; margin-top: 0.75rem; line-height: 1.4; }
 
     .canvas-wrap {
-      position: relative; width: 100%; aspect-ratio: 16 / 11;
+      width: 100%; height: 420px;
       border: 1px solid #d1d5db; border-radius: 10px; overflow: hidden; background: #fff;
     }
     canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
 
     /* Controls */
-    .control-section { margin-bottom: 1.15rem; padding-bottom: 1rem; border-bottom: 1px solid #f3f4f6; }
+    .control-section { margin-bottom: 1.1rem; padding-bottom: 0.95rem; border-bottom: 1px solid #f3f4f6; }
     .control-section:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
     .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; }
     label { font-size: 0.86rem; font-weight: 600; color: #374151; }
@@ -138,11 +137,11 @@
     <div id="tab-sim" class="tab-content active">
       <div class="layout">
         <div class="card">
-          <div class="canvas-wrap">
-            <canvas id="knnCanvas" width="640" height="440"></canvas>
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas id="knnCanvas" width="680" height="420"></canvas>
           </div>
-          <p class="sub" style="margin: 0.7rem 0 0;">
-            💡 Klik area grafik untuk menambahkan titik sesuai mode yang dipilih di kanan. 
+          <p class="sub">
+            💡 Klik area grafik untuk menambahkan titik sesuai mode di kanan.
             Lingkaran hijau putus-putus menunjukkan radius ke tetangga ke-<strong>K</strong> terdekat.
           </p>
         </div>
@@ -185,7 +184,7 @@
           </div>
 
           <div class="control-section">
-            <div class="result-box" id="resultBox">
+            <div class="result-box">
               <div class="result-label">Prediksi Kelas Titik Uji</div>
               <div class="result-value" id="predLabel" style="color:#6b7280;">-</div>
               <div class="vote-bar">
@@ -212,11 +211,11 @@
         <div class="theory-card">
           <h3>Apa itu K-Nearest Neighbors (KNN)?</h3>
           <p>
-            <strong>KNN</strong> adalah algoritma <em>supervised learning</em> yang sangat intuitif untuk klasifikasi maupun regresi. 
+            <strong>KNN</strong> adalah algoritma <em>supervised learning</em> yang sangat intuitif untuk klasifikasi maupun regresi.
             Prinsip utamanya sederhana: <em>"suatu data cenderung memiliki kelas yang sama dengan mayoritas tetangga terdekatnya."</em>
           </p>
           <p style="margin-top:0.6rem;">
-            KNN disebut juga <strong>lazy learner</strong> karena tidak membangun model matematis saat proses <em>training</em>; 
+            KNN disebut juga <strong>lazy learner</strong> karena tidak membangun model matematis saat proses <em>training</em>;
             seluruh komputasi jarak dilakukan ketika ada data uji baru yang ingin diprediksi.
           </p>
         </div>
@@ -224,11 +223,11 @@
         <div class="theory-card">
           <h3>Tahapan Kerja Algoritma KNN</h3>
           <ol>
-            <li>Tentukan nilai parameter <strong>K</strong> (jumlah tetangga terdekat, disarankan bilangan ganjil untuk 2 kelas agar tidak seri).</li>
+            <li>Tentukan nilai parameter <strong>K</strong> (jumlah tetangga terdekat, disarankan ganjil untuk 2 kelas agar tidak seri).</li>
             <li>Hitung jarak antara <strong>titik uji</strong> dengan seluruh titik data latih yang ada.</li>
             <li>Urutkan hasil perhitungan jarak dari yang terkecil ke yang terbesar.</li>
             <li>Ambil <strong>K</strong> data dengan jarak terdekat.</li>
-            <li>Lakukan <em>majority voting</em>: kelas yang paling banyak muncul di antara K tetangga menjadi hasil prediksi.</li>
+            <li>Lakukan <em>majority voting</em>: kelas terbanyak di antara K tetangga menjadi hasil prediksi.</li>
           </ol>
         </div>
 
@@ -249,8 +248,8 @@
         <div class="theory-card">
           <h3>Pengaruh Nilai K (Bias–Variance Tradeoff)</h3>
           <ul>
-            <li><strong>K terlalu kecil (misal K = 1):</strong> Model sangat sensitif terhadap <em>noise</em> atau <em>outlier</em>. <em>Decision boundary</em> berlekuk-lekuk tajam (<strong>overfitting</strong> / variansi tinggi).</li>
-            <li><strong>K terlalu besar:</strong> Batas keputusan menjadi terlalu halus dan mengabaikan pola lokal. Kelas yang populasinya lebih banyak bisa mendominasi (<strong>underfitting</strong> / bias tinggi).</li>
+            <li><strong>K terlalu kecil (misal K = 1):</strong> Model sangat sensitif terhadap <em>noise</em> atau <em>outlier</em>. <em>Decision boundary</em> berlekuk tajam (<strong>overfitting</strong>).</li>
+            <li><strong>K terlalu besar:</strong> Batas keputusan menjadi terlalu halus dan mengabaikan pola lokal (<strong>underfitting</strong>).</li>
           </ul>
           <div class="tag-row">
             <span class="pill">Non-parametrik</span>
@@ -264,33 +263,293 @@
   </div>
 
   <script>
-    // --- Tabs ---
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+    document.addEventListener("DOMContentLoaded", function () {
+      // --- Tabs ---
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
+          document.querySelectorAll(".tab-content").forEach(function (c) { c.classList.remove("active"); });
+          btn.classList.add("active");
+          document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+          if (btn.dataset.tab === "sim") {
+            resizeCanvas();
+            render();
+          }
+        });
       });
+
+      // --- Canvas Setup ---
+      const canvasWrap = document.getElementById("canvasWrap");
+      const canvas = document.getElementById("knnCanvas");
+      const ctx = canvas.getContext("2d");
+      let W = 680;
+      let H = 420;
+
+      function resizeCanvas() {
+        const rect = canvasWrap.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          W = Math.round(rect.width);
+          H = Math.round(rect.height);
+          canvas.width = W;
+          canvas.height = H;
+        }
+      }
+
+      // --- Data Presets ---
+      const PRESETS = [
+        {
+          name: "Dua Kelompok Jelas",
+          points: [
+            { x: 0.22, y: 0.28, c: 0 }, { x: 0.28, y: 0.36, c: 0 }, { x: 0.18, y: 0.42, c: 0 },
+            { x: 0.34, y: 0.24, c: 0 }, { x: 0.38, y: 0.44, c: 0 }, { x: 0.26, y: 0.56, c: 0 },
+            { x: 0.72, y: 0.62, c: 1 }, { x: 0.78, y: 0.54, c: 1 }, { x: 0.66, y: 0.74, c: 1 },
+            { x: 0.82, y: 0.72, c: 1 }, { x: 0.62, y: 0.52, c: 1 }, { x: 0.75, y: 0.38, c: 1 },
+            { x: 0.48, y: 0.62, c: 0 }, { x: 0.54, y: 0.35, c: 1 }
+          ],
+          test: { x: 0.49, y: 0.49 }
+        },
+        {
+          name: "Pola Melingkar / Outlier",
+          points: [
+            { x: 0.45, y: 0.48, c: 0 }, { x: 0.52, y: 0.42, c: 0 }, { x: 0.56, y: 0.55, c: 0 },
+            { x: 0.43, y: 0.58, c: 0 }, { x: 0.49, y: 0.36, c: 0 }, { x: 0.38, y: 0.45, c: 0 },
+            { x: 0.25, y: 0.25, c: 1 }, { x: 0.75, y: 0.22, c: 1 }, { x: 0.22, y: 0.76, c: 1 },
+            { x: 0.78, y: 0.78, c: 1 }, { x: 0.50, y: 0.16, c: 1 }, { x: 0.50, y: 0.84, c: 1 },
+            { x: 0.18, y: 0.50, c: 1 }, { x: 0.82, y: 0.50, c: 1 }, { x: 0.65, y: 0.34, c: 0 }
+          ],
+          test: { x: 0.60, y: 0.44 }
+        },
+        {
+          name: "Acak (18 titik)",
+          random: true
+        }
+      ];
+
+      let presetIdx = 0;
+      let points = JSON.parse(JSON.stringify(PRESETS[0].points));
+      let testPoint = { x: PRESETS[0].test.x, y: PRESETS[0].test.y };
+      let mode = "red";
+      let K = 3;
+      let metric = "euclidean";
+      let showBoundary = true;
+
+      const kSlider = document.getElementById("kSlider");
+      const kValue = document.getElementById("kValue");
+      const metricSelect = document.getElementById("metricSelect");
+      const showBoundaryEl = document.getElementById("showBoundary");
+      const predLabel = document.getElementById("predLabel");
+      const predDetail = document.getElementById("predDetail");
+      const barRed = document.getElementById("barRed");
+      const barBlue = document.getElementById("barBlue");
+
+      function setMode(m) {
+        mode = m;
+        document.getElementById("modeRed").className = "mode-btn" + (m === "red" ? " active-red" : "");
+        document.getElementById("modeBlue").className = "mode-btn" + (m === "blue" ? " active-blue" : "");
+        document.getElementById("modeTest").className = "mode-btn" + (m === "test" ? " active-test" : "");
+      }
+
+      document.getElementById("modeRed").addEventListener("click", function () { setMode("red"); });
+      document.getElementById("modeBlue").addEventListener("click", function () { setMode("blue"); });
+      document.getElementById("modeTest").addEventListener("click", function () { setMode("test"); });
+
+      function distance(ax, ay, bx, by) {
+        if (metric === "manhattan") return Math.abs(ax - bx) + Math.abs(ay - by);
+        return Math.hypot(ax - bx, ay - by);
+      }
+
+      function predict(x, y, kVal) {
+        if (points.length === 0) return null;
+        const effK = Math.min(kVal, points.length);
+        const dists = points.map(function (p, idx) {
+          return { idx: idx, p: p, d: distance(x, y, p.x, p.y) };
+        });
+        dists.sort(function (a, b) { return a.d - b.d; });
+        const neighbors = dists.slice(0, effK);
+        let red = 0, blue = 0;
+        neighbors.forEach(function (n) { if (n.p.c === 0) red++; else blue++; });
+        const winner = red > blue ? 0 : (blue > red ? 1 : neighbors[0].p.c);
+        return {
+          winner: winner,
+          red: red,
+          blue: blue,
+          effK: effK,
+          neighbors: neighbors,
+          radius: neighbors[neighbors.length - 1].d
+        };
+      }
+
+      function drawBoundary() {
+        const step = 10;
+        for (let py = 0; py < H; py += step) {
+          for (let px = 0; px < W; px += step) {
+            const x = (px + step / 2) / W;
+            const y = (py + step / 2) / H;
+            const res = predict(x, y, K);
+            if (!res) continue;
+            ctx.fillStyle = res.winner === 0 ? "rgba(239, 68, 68, 0.16)" : "rgba(59, 130, 246, 0.16)";
+            ctx.fillRect(px, py, step, step);
+          }
+        }
+      }
+
+      function render() {
+        try {
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, W, H);
+
+          if (showBoundary && points.length > 0) {
+            drawBoundary();
+          }
+
+          // Grid halus
+          ctx.strokeStyle = "rgba(0, 0, 0, 0.05)";
+          ctx.lineWidth = 1;
+          for (let i = 1; i < 10; i++) {
+            ctx.beginPath(); ctx.moveTo((W / 10) * i, 0); ctx.lineTo((W / 10) * i, H); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, (H / 10) * i); ctx.lineTo(W, (H / 10) * i); ctx.stroke();
+          }
+
+          const res = testPoint ? predict(testPoint.x, testPoint.y, K) : null;
+          if (res && testPoint) {
+            const tx = testPoint.x * W;
+            const ty = testPoint.y * H;
+
+            // Radius lingkaran / diamond
+            ctx.save();
+            ctx.beginPath();
+            if (metric === "euclidean") {
+              ctx.ellipse(tx, ty, Math.max(2, res.radius * W), Math.max(2, res.radius * H), 0, 0, Math.PI * 2);
+            } else {
+              const rx = res.radius * W;
+              const ry = res.radius * H;
+              ctx.moveTo(tx, ty - ry);
+              ctx.lineTo(tx + rx, ty);
+              ctx.lineTo(tx, ty + ry);
+              ctx.lineTo(tx - rx, ty);
+              ctx.closePath();
+            }
+            ctx.fillStyle = "rgba(16, 185, 129, 0.09)";
+            ctx.fill();
+            ctx.strokeStyle = "#059669";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 5]);
+            ctx.stroke();
+            ctx.restore();
+
+            // Garis ke K tetangga terdekat
+            res.neighbors.forEach(function (n) {
+              ctx.beginPath();
+              ctx.moveTo(tx, ty);
+              ctx.lineTo(n.p.x * W, n.p.y * H);
+              ctx.strokeStyle = n.p.c === 0 ? "rgba(220, 38, 38, 0.7)" : "rgba(37, 99, 235, 0.7)";
+              ctx.lineWidth = 2;
+              ctx.stroke();
+            });
+
+            // Panel hasil prediksi
+            const pctRed = Math.round((res.red / res.effK) * 100);
+            const pctBlue = 100 - pctRed;
+            barRed.style.width = pctRed + "%";
+            barBlue.style.width = pctBlue + "%";
+            predLabel.textContent = res.winner === 0 ? "Kelas Merah" : "Kelas Biru";
+            predLabel.style.color = res.winner === 0 ? "#dc2626" : "#2563eb";
+            predDetail.textContent = "Dari " + res.effK + " tetangga terdekat: " + res.red + " Merah (" + pctRed + "%) vs " + res.blue + " Biru (" + pctBlue + "%).";
+          } else {
+            predLabel.textContent = "-";
+            predLabel.style.color = "#6b7280";
+            barRed.style.width = "50%";
+            barBlue.style.width = "50%";
+            predDetail.textContent = points.length === 0
+              ? "Tambahkan titik data Merah atau Biru terlebih dahulu."
+              : "Pilih mode 'Titik Uji' lalu klik grafik untuk memprediksi.";
+          }
+
+          // Gambar titik data latih
+          const neighborSet = new Set(res ? res.neighbors.map(function (n) { return n.idx; }) : []);
+          points.forEach(function (p, idx) {
+            const px = p.x * W;
+            const py = p.y * H;
+            ctx.beginPath();
+            ctx.arc(px, py, neighborSet.has(idx) ? 8.5 : 7, 0, Math.PI * 2);
+            ctx.fillStyle = p.c === 0 ? "#ef4444" : "#3b82f6";
+            ctx.fill();
+            ctx.lineWidth = neighborSet.has(idx) ? 3 : 2;
+            ctx.strokeStyle = neighborSet.has(idx) ? "#111827" : "#ffffff";
+            ctx.stroke();
+          });
+
+          // Gambar titik uji
+          if (testPoint) {
+            const tx = testPoint.x * W;
+            const ty = testPoint.y * H;
+            ctx.beginPath();
+            ctx.arc(tx, ty, 9, 0, Math.PI * 2);
+            ctx.fillStyle = "#10b981";
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = "#064e3b";
+            ctx.stroke();
+
+            ctx.font = "bold 11px system-ui, sans-serif";
+            ctx.fillStyle = "#064e3b";
+            ctx.textAlign = "center";
+            ctx.fillText("Uji", tx, ty - 13);
+          }
+        } catch (err) {
+          console.error("Render error:", err);
+        }
+      }
+
+      canvas.addEventListener("click", function (e) {
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+        if (mode === "red") points.push({ x: x, y: y, c: 0 });
+        else if (mode === "blue") points.push({ x: x, y: y, c: 1 });
+        else testPoint = { x: x, y: y };
+        render();
+      });
+
+      kSlider.addEventListener("input", function (e) {
+        K = parseInt(e.target.value, 10);
+        kValue.textContent = "K = " + K;
+        render();
+      });
+      metricSelect.addEventListener("change", function (e) { metric = e.target.value; render(); });
+      showBoundaryEl.addEventListener("change", function (e) { showBoundary = e.target.checked; render(); });
+
+      document.getElementById("presetBtn").addEventListener("click", function () {
+        presetIdx = (presetIdx + 1) % PRESETS.length;
+        const preset = PRESETS[presetIdx];
+        if (preset.random) {
+          points = [];
+          for (let i = 0; i < 18; i++) {
+            points.push({ x: 0.1 + Math.random() * 0.8, y: 0.1 + Math.random() * 0.8, c: i % 2 });
+          }
+          testPoint = { x: 0.5, y: 0.5 };
+        } else {
+          points = JSON.parse(JSON.stringify(preset.points));
+          testPoint = { x: preset.test.x, y: preset.test.y };
+        }
+        render();
+      });
+
+      document.getElementById("clearBtn").addEventListener("click", function () {
+        points = [];
+        testPoint = null;
+        render();
+      });
+
+      window.addEventListener("resize", function () {
+        resizeCanvas();
+        render();
+      });
+
+      resizeCanvas();
+      render();
     });
-
-    // --- State ---
-    const canvas = document.getElementById("knnCanvas");
-    const ctx = canvas.getContext("2d");
-    const W = canvas.width;
-    const H = canvas.height;
-
-    const PRESETS = [
-      {
-        name: "Dua Kelompok Jelas",
-        points: [
-          { x: 0.22, y: 0.28, c: 0 }, { x: 0.28, y: 0.36, c: 0 }, { x: 0.18, y: 0.42, c: 0 },
-          { x: 0.34, y: 0.24, c: 0 }, { x: 0.38, y: 0.44, c: 0 }, { x: 0.26, y: 0.56, c: 0 },
-          { x: 0.72, y: 0.62, c: 1 }, { x: 0.78, y: 0.54, c: 1 }, { x: 0.66, y: 0.74, c: 1 },
-          { x: 0.82, y: 0.72, c: 1 }, { x: 0.62, y: 0.52, c: 1 }, { x: 0.75, y: 0.38, c: 1 },
-          { x: 0.48, y: 0.62, c: 0 }, { x: 0.54, y: 0.35, c: 1 }
-        ],
-        test: { x: 0.49, y: 0.49 }
-      },
-      {
-        name: "
+  </script>
+</body>
+</html>
