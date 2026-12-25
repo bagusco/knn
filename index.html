@@ -124,7 +124,8 @@
 <body>
   <div class="container">
     <header>
-      <h1>K-Nearest Neighbors (KNN) Interactive</h1>
+      <h1>Memahami K-Nearest Neighbors (KNN) Secara Visual Interaktif</h1>
+      <h2>Dibuat oleh Bagus Sartono - Statistika dan Sains Data, SSMI IPB University</h2>
       <p>Tambah titik data, geser nilai K, dan amati perubahan radius tetangga terdekat serta decision boundary secara real-time</p>
     </header>
 
@@ -141,8 +142,8 @@
             <canvas id="knnCanvas" width="680" height="420"></canvas>
           </div>
           <p class="sub">
-            💡 Klik area grafik untuk menambahkan titik sesuai mode di kanan.
-            Lingkaran hijau putus-putus menunjukkan radius ke tetangga ke-<strong>K</strong> terdekat.
+            💡 Klik area grafik untuk menambahkan titik sesuai kategorinya (lihat sebelah kanan scatterplot).
+            Lingkaran hijau putus-putus menunjukkan radius ke-<strong>K</strong> tetangga terdekatnya.
           </p>
         </div>
 
@@ -216,7 +217,7 @@
           </p>
           <p style="margin-top:0.6rem;">
             KNN disebut juga <strong>lazy learner</strong> karena tidak membangun model matematis saat proses <em>training</em>;
-            seluruh komputasi jarak dilakukan ketika ada data uji baru yang ingin diprediksi.
+            seluruh komputasi jarak dilakukan ketika ada data uji atau amatan baru yang ingin diprediksi.
           </p>
         </div>
 
@@ -233,7 +234,7 @@
 
         <div class="theory-card">
           <h3>Rumus Perhitungan Jarak</h3>
-          <p>Dua metrik jarak yang paling sering digunakan:</p>
+          <p>Dua ukuran jarak yang paling sering digunakan:</p>
           <div class="formula-box">
             <strong>Euclidean Distance:</strong><br/>
             d(p, q) = √((x₂ − x₁)² + (y₂ − y₁)²)
@@ -552,4 +553,9 @@
     });
   </script>
 </body>
+
+      <footer>
+      <p>(C)2026 Bagus Sartono - bagusco@apps.ipb.ac.id </p>
+    </footer>
+  
 </html>
